@@ -75,7 +75,7 @@ namespace RepairNet.API.Controllers
         }
 
         [HttpDelete]
-        public async Task<IActionResult> DeleteUser (int id)
+        public async Task<IActionResult> DeleteRole (int id)
         {
             var role = await _context.Role.FindAsync (id);
             if(role == null)
