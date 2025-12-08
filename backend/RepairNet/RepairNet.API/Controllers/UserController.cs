@@ -88,6 +88,34 @@ namespace RepairNet.API.Controllers
 
         }
 
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateUser(int id, UpdateUserDto dto)
+        {
+            var user = await _context.User.FindAsync(id);
+
+            if (user == null)
+                return NotFound();
+
+            user.FirstName = dto.FirstName;
+            user.LastName = dto.LastName;
+            user.Email = dto.Email;
+            user.Status = dto.Status;
+            user.RoleId = dto.RoleId;
+
+            await _context.SaveChangesAsync();
+
+            var result = new UserDto
+            { 
+                FirstName = dto.FirstName,
+                LastName = dto.LastName,
+                Email = dto.Email,
+                Status = dto.Status,
+                RoleId = dto.RoleId,
+
+            };
+            return Ok(result);
+        }
+
         [HttpDelete]
         public async Task<IActionResult> DeleteUser(int id)
         {

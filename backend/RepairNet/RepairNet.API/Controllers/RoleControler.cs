@@ -74,6 +74,27 @@ namespace RepairNet.API.Controllers
             return CreatedAtAction(nameof(GetRole), new { id = result.Id }, result);
         }
 
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateRole(int id, UpdateRoleDto dto)
+        {
+            var role = await _context.Role.FindAsync(id);
+
+            if (role == null)
+                return NotFound();
+
+            role.Name = dto.Name;
+
+            await _context.SaveChangesAsync();
+
+            var result = new RoleDto
+            { 
+                Id = role.RoleId,
+                Name = role.Name,
+            };
+            return Ok(result);
+
+        }
+
         [HttpDelete]
         public async Task<IActionResult> DeleteRole (int id)
         {

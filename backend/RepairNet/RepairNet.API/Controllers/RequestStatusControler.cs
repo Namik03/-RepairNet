@@ -71,6 +71,28 @@ namespace RepairNet.API.Controllers
 
             }
 
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateRequestStatusDto(int id, UpdateRequestStatusDto dto)
+        {
+            var request = await _context.RequestStatuse.FindAsync(id);
+
+            if (request == null) 
+                return NotFound();
+
+            request.Name = dto.Name;
+            request.Order = dto.Order;
+
+            await _context.SaveChangesAsync();
+
+            var result = new RequestStatusDto
+            { 
+                Id = request.Id,
+                Name = request.Name,
+                Order = request.Order,
+            };
+            return Ok(result);
+        }
+
         [HttpDelete]
         public async Task<ActionResult> DeleteRequestStatus(int id)
         {
