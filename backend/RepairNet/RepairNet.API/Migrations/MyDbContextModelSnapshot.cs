@@ -426,13 +426,38 @@ namespace RepairNet.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Order")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.ToTable("RequestStatuse");
+                    b.ToTable("RequestStatus");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "New",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "InProgress",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Resolved",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Rejected",
+                            Order = 4
+                        });
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.Role", b =>

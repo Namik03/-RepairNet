@@ -1,0 +1,222 @@
+<!-- ================= APP HEADER (FULL WIDTH) ================= -->
+<div class="app-header py-4 mb-4">
+  <div class="container d-flex align-items-center gap-3">
+
+    <!-- LOGO -->
+    <img
+      src="/logo.png"
+      alt="RepairNet logo"
+      class="app-logo"
+    />
+
+    <!-- APP TITLE -->
+    <div>
+      <h4 class="mb-0 fw-bold">RepairNet</h4>
+      <small class="text-muted">Maintenance Management System</small>
+    </div>
+
+
+     <nav class="nav-links ms-auto">
+        <a href="#">Requests</a>
+        <a href="#">Units</a>
+        <a href="#">Buildings</a>
+        <a href="#">Reports</a>
+      </nav>
+
+  </div>
+</div>
+
+<!-- ================= PAGE CONTENT ================= -->
+<div class="container py-4">
+
+  <!-- PAGE HEADER -->
+  <div class="d-flex align-items-center mb-3 gap-3">
+    <div>
+      <h2 class="mb-0">Maintenance Requests</h2>
+      <small class="text-muted">View requests by building and status</small>
+    </div>
+
+    <button class="btn btn-outline-secondary ms-3" (click)="loadRequests()">
+      <i class="fa fa-refresh me-2"></i>Refresh
+    </button>
+
+    <button class="btn btn-primary ms-auto">
+      Create Request
+    </button>
+  </div>
+
+  <!-- FILTERI -->
+  <div class="card-shadow-sm mb-3">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+
+        <!-- BUILDINGS -->
+        <div class="col-12 col-md-4">
+          <label class="form-label">Building</label>
+          <select
+            class="form-select"
+            [(ngModel)]="buildingId"
+            (ngModelChange)="onFilterChange()"
+          >
+            <option [ngValue]="null">All buildings</option>
+            <option *ngFor="let b of buildings" [ngValue]="b.id">
+              {{ b.name }}
+            </option>
+          </select>
+        </div>
+
+        <!-- STATUS -->
+        <div class="col-12 col-md-4">
+          <label class="form-label">Status</label>
+          <select
+            class="form-select"
+            [(ngModel)]="statusId"
+            (ngModelChange)="onFilterChange()"
+          >
+            <option [ngValue]="null">All statuses</option>
+            <option *ngFor="let s of statuses" [ngValue]="s.id">
+              {{ s.name }}
+            </option>
+          </select>
+        </div>
+
+        <!-- SEARCH -->
+        <div class="col-12 col-md-4">
+          <label class="form-label">Search</label>
+          <input
+            class="form-control"
+            type="text"
+            placeholder="Search by title or unit"
+            [(ngModel)]="searchTerm"
+            (input)="applyFilter()"
+          />
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 text-center">
+
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">#</th>
+              <th>Title</th>
+              <th>Building</th>
+              <th>Unit</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Created</th>
+              <th class="text-end pe-3">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <!-- EMPTY -->
+            <tr *ngIf="!loading && filteredRequests.length === 0">
+              <td colspan="9" class="text-center py-4 text-muted">
+                No requests found
+              </td>
+            </tr>
+
+            <!-- DATA -->
+            <tr *ngFor="let r of pagedRequests; let i = index">
+              <td class="ps-3 fw-semibold">{{ i + 1 }}</td>
+
+              <td>
+                <div class="fw-semibold">{{ r.title }}</div>
+                <small class="text-muted">
+                  Reported by: {{ r.createdByName }}
+                </small>
+              </td>
+
+              <td>{{ r.buildingName }}</td>
+              <td>{{ r.unitNumber }}</td>
+              <td>{{ r.issueTypeName }}</td>
+
+              <td>
+                <span
+                  class="badge rounded-pill"
+                  [ngClass]="statusBadgeClass(r.statusName)"
+                >
+                  {{ r.statusName }}
+                </span>
+              </td>
+
+              <td>
+                <span
+                  class="badge rounded-pill"
+                  [ngClass]="priorityBadgeClass(r.priorityName)"
+                >
+                  {{ r.priorityName }}
+                </span>
+              </td>
+
+              <td>{{ r.createdAt | date:'yyyy-MM-dd' }}</td>
+
+              <td class="text-end pe-3">
+                <button
+                  class="btn btn-sm btn-outline-primary me-2"
+                  type="button"
+                  (click)="view(r.id)"
+                >
+                  <i class="fa fa-eye"></i>
+                </button>
+
+                <button
+                  class="btn btn-sm btn-outline-success"
+                  type="button"
+                  (click)="edit(r.id)"
+                >
+                  <i class="fa fa-pencil"></i>
+                </button>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-between align-items-center">
+
+  <small class="text-muted">
+    Page {{ currentPage }} of {{ totalPages }}
+  </small>
+
+  <div class="btn-group">
+    <button
+      class="btn btn-outline-secondary btn-sm"
+      [disabled]="currentPage === 1"
+      (click)="changePage(-1)"
+    >
+      Previous
+    </button>
+
+    <button
+      class="btn btn-outline-secondary btn-sm"
+      [disabled]="currentPage === totalPages"
+      (click)="changePage(1)"
+    >
+      Next
+    </button>
+  </div>
+
+</div>
+
+
+    <!-- FOOTER -->
+    <div class="card-footer d-flex justify-content-start">
+      <small class="text-muted">
+        Showing {{ filteredRequests.length }} request(s)
+      </small>
+    </div>
+  </div>
+
+</div>

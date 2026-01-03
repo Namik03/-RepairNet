@@ -3,7 +3,7 @@
     public class Unit
     {
         public int Id { get; set; }
-        public int UnitNumber { get; set; }
+        public int? UnitNumber { get; set; }
         public int Floor { get; set; }
         public decimal? Area {  get; set; }
         public int BuildingId { get; set; }
