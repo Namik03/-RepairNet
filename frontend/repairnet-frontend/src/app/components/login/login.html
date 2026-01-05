@@ -17,7 +17,8 @@
                               <div class="form-group pt-3">
                                 <div class="input-field">
                                     <span class="fa fa-lock p-2"></span>
-                                    <input type="text" placeholder="Password">
+                                    <input [type]="type" placeholder="Password">
+                                    <span (click)="hideShowPass()" class="fa {{eyeIcon}}"></span>
                                 </div>
                             </div>
                             <div class="form-inline fr mt-4">
@@ -29,6 +30,12 @@
                                 <a id="forget" routerLink="/signup" class="font-weight-bold" style="cursor: pointer;">Sign Up</a>
                             </div>
                         </form>
+                    </div>
+                    <div class="my-3 my-2 py-2 bordert">
+                        <div class="text-center py-3">
+                            <a href="https://www.facebook.com/" target="_blank" class="px-2"><img src="https://www.freepnglogos.com/images/logo-facebookpng-32202.html" alt=""></a>
+                            <a href="https://www.instagram.com/" target="_blank" class="px-2"><img src="https://www.freepnglogos.com/images/logo-ig-png-32478.html" alt=""></a>
+                        </div>
                     </div>
                 </div>
             </div>
