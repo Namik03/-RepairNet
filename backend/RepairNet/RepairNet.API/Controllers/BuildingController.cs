@@ -18,19 +18,15 @@ namespace RepairNet.API.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<BuildingDto>>> GetBuildings()
+        public async Task<ActionResult<List<LookupDto>>> GetAll()
         {
-            var buildings = await _context.Building
-                .Select(b => new BuildingDto
-                {
-                    Name = b.Name,
-                    Address = b.Address,
-                    City = b.City,
-                    ZipCode = b.ZipCode,
-
-                })
+            var list = await _context.Building
+                .AsNoTracking()
+                .OrderBy(b => b.Name)
+                .Select(b => new LookupDto { Id = b.Id, Name = b.Name })
                 .ToListAsync();
-            return Ok(buildings);
+
+            return Ok(list);
         }
 
         [HttpGet("{id:int}")]

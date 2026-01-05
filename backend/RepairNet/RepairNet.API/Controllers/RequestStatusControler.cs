@@ -16,27 +16,21 @@ namespace RepairNet.API.Controllers
         {
             _context = context;
         }
-
         [HttpGet]
-
-        public async Task<ActionResult<IEnumerable<RequestStatusDto>>> GetRequestStatus()
+        public async Task<ActionResult<List<LookupDto>>> GetAll()
         {
-            var requests = await _context.RequestStatuse
-               .Select(r => new RequestStatusDto
-               {
-                   Id = r.Id,
-                   Name = r.Name,
-                   Order = r.Order,
-               })
-               .ToListAsync();
+            var list = await _context.RequestStatus
+                .AsNoTracking()
+                .OrderBy(s => s.Id)
+                .Select(s => new LookupDto { Id = s.Id, Name = s.Name })
+                .ToListAsync();
 
-            return Ok(requests);
-
+            return Ok(list);
         }
         [HttpGet("{id:int}")]
         public async Task<ActionResult<RequestStatusDto>> GetRequestStatus(int id)
         {
-            var request = await _context.RequestStatuse.FindAsync(id);
+            var request = await _context.RequestStatus.FindAsync(id);
 
             if (request == null)
                 return NotFound();
@@ -58,7 +52,7 @@ namespace RepairNet.API.Controllers
                   Name = dto.Name,
                   Order = dto.Order,
                 };
-                _context.RequestStatuse.Add(request);
+                _context.RequestStatus.Add(request);
                 await _context.SaveChangesAsync();
 
             var result = new RequestStatusDto
@@ -74,7 +68,7 @@ namespace RepairNet.API.Controllers
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateRequestStatusDto(int id, UpdateRequestStatusDto dto)
         {
-            var request = await _context.RequestStatuse.FindAsync(id);
+            var request = await _context.RequestStatus.FindAsync(id);
 
             if (request == null) 
                 return NotFound();
@@ -96,11 +90,11 @@ namespace RepairNet.API.Controllers
         [HttpDelete]
         public async Task<ActionResult> DeleteRequestStatus(int id)
         {
-            var request = await _context.RequestStatuse.FindAsync(id);
+            var request = await _context.RequestStatus.FindAsync(id);
             if(request == null) 
                 return NotFound();
 
-            _context.RequestStatuse.Remove(request);
+            _context.RequestStatus.Remove(request);
             await _context.SaveChangesAsync();
             return NoContent();
 

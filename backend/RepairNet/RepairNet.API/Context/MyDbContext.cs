@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using RepairNet.API.ENUMS;
 using RepairNet.API.Models;
 
 namespace RepairNet.API.Context
@@ -10,7 +11,7 @@ namespace RepairNet.API.Context
          public DbSet<Unit> Unit => Set<Unit>();
          public DbSet<Role> Role => Set<Role>();
          public DbSet<WorkOrder> WorkOrder => Set<WorkOrder>();
-         public DbSet<RequestStatus> RequestStatuse => Set<RequestStatus>();
+         public DbSet<RequestStatus> RequestStatus => Set<RequestStatus>();
          public DbSet<RequestAssignemnt> RequestAssignemnt => Set<RequestAssignemnt>();
          public DbSet<Priority> Priority => Set<Priority>();
          public DbSet<MaterialUsed> MaterialUsed => Set<MaterialUsed>();
@@ -68,6 +69,17 @@ namespace RepairNet.API.Context
                 .WithMany()
                 .HasForeignKey(c => c.AuthorId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<RequestStatus>().HasData(
+                Enum.GetValues(typeof(RequestsStatusENUM))
+                .Cast<RequestsStatusENUM>()
+                .Select(equals => new RequestStatus
+                {
+                    Id = (int)equals,
+                    Name = equals.ToString(),
+                    Order = (int)equals
+                })
+                );
 
             foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
             {
