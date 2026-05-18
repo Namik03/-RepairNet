@@ -40,7 +40,7 @@
       <i class="fa fa-refresh me-2"></i>Refresh
     </button>
 
-    <button class="btn btn-primary ms-auto">
+    <button class="btn btn-primary ms-auto" (click)="openCreateModal()">
       Create Request
     </button>
   </div>
@@ -220,3 +220,127 @@
   </div>
 
 </div>
+
+<!-- ================= CREATE REQUEST MODAL ================= -->
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  *ngIf="showCreateModal"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Create Request</h5>
+        <button
+          type="button"
+          class="btn-close"
+          (click)="closeCreateModal()"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="alert alert-danger" *ngIf="createError">
+          {{ createError }}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Title</label>
+          <input
+            class="form-control"
+            type="text"
+            [(ngModel)]="form.title"
+            placeholder="Short summary of the issue"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea
+            class="form-control"
+            rows="3"
+            [(ngModel)]="form.description"
+            placeholder="Describe the problem"
+          ></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Building</label>
+          <select
+            class="form-select"
+            [(ngModel)]="form.buildingId"
+            (ngModelChange)="onCreateBuildingChange()"
+          >
+            <option [ngValue]="null" disabled>Select a building</option>
+            <option *ngFor="let b of buildings" [ngValue]="b.id">
+              {{ b.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Unit</label>
+          <select
+            class="form-select"
+            [(ngModel)]="form.unitId"
+            [disabled]="form.buildingId == null"
+          >
+            <option [ngValue]="null" disabled>
+              {{ form.buildingId == null ? 'Select a building first' : 'Select a unit' }}
+            </option>
+            <option *ngFor="let u of createUnits" [ngValue]="u.id">
+              {{ u.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Issue type</label>
+          <select class="form-select" [(ngModel)]="form.issueTypeId">
+            <option [ngValue]="null" disabled>Select an issue type</option>
+            <option *ngFor="let t of issueTypes" [ngValue]="t.id">
+              {{ t.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Priority</label>
+          <select class="form-select" [(ngModel)]="form.priorityId">
+            <option [ngValue]="null" disabled>Select a priority</option>
+            <option *ngFor="let p of priorities" [ngValue]="p.id">
+              {{ p.name }}
+            </option>
+          </select>
+        </div>
+
+        <small class="text-muted">
+          The request will be created with status <strong>New</strong>.
+        </small>
+
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="closeCreateModal()"
+          [disabled]="creating"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="submitCreate()"
+          [disabled]="creating"
+        >
+          {{ creating ? 'Saving...' : 'Save request' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateModal"></div>

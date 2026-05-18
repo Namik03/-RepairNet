@@ -130,6 +130,30 @@ namespace RepairNet.API.Migrations
                     b.HasIndex("ManagerId");
 
                     b.ToTable("Building");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Address = "123 Main St",
+                            City = "Springfield",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ManagerId = 1,
+                            Name = "Sunset Apartments",
+                            YearBuilt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ZipCode = 10001
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Address = "45 Oak Ave",
+                            City = "Springfield",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ManagerId = 1,
+                            Name = "Maple Court",
+                            YearBuilt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ZipCode = 10002
+                        });
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.Comment", b =>
@@ -261,6 +285,32 @@ namespace RepairNet.API.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("IssueType");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Water, pipes and leaks",
+                            Name = "Plumbing"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Wiring, outlets and lighting",
+                            Name = "Electrical"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Heating and cooling",
+                            Name = "HVAC"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "General maintenance",
+                            Name = "General"
+                        });
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.MaintenanceRequest", b =>
@@ -376,6 +426,29 @@ namespace RepairNet.API.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Priority");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Color = "#6c757d",
+                            Name = "Low",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Color = "#ffc107",
+                            Name = "Medium",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Color = "#dc3545",
+                            Name = "High",
+                            SortOrder = 3
+                        });
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.RequestAssignemnt", b =>
@@ -475,6 +548,18 @@ namespace RepairNet.API.Migrations
                     b.HasKey("RoleId");
 
                     b.ToTable("Role");
+
+                    b.HasData(
+                        new
+                        {
+                            RoleId = 1,
+                            Name = "Manager"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Name = "Tenant"
+                        });
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.Unit", b =>
@@ -500,7 +585,7 @@ namespace RepairNet.API.Migrations
                     b.Property<int>("OwnerId")
                         .HasColumnType("int");
 
-                    b.Property<int>("UnitNumber")
+                    b.Property<int?>("UnitNumber")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -512,6 +597,38 @@ namespace RepairNet.API.Migrations
                     b.HasIndex("OwnerId");
 
                     b.ToTable("Unit");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Area = 55.5m,
+                            BuildingId = 1,
+                            Floor = 1,
+                            OccupantId = 1,
+                            OwnerId = 1,
+                            UnitNumber = 101
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Area = 60.0m,
+                            BuildingId = 1,
+                            Floor = 1,
+                            OccupantId = 1,
+                            OwnerId = 1,
+                            UnitNumber = 102
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Area = 75.0m,
+                            BuildingId = 2,
+                            Floor = 2,
+                            OccupantId = 1,
+                            OwnerId = 1,
+                            UnitNumber = 201
+                        });
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.User", b =>
@@ -561,6 +678,22 @@ namespace RepairNet.API.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("User");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DefaultBuildingId = 1,
+                            Email = "manager@repairnet.local",
+                            FirstName = "Default",
+                            LastName = "Manager",
+                            PasswordHash = "SEED_PLACEHOLDER_HASH",
+                            PhoneNumber = 0,
+                            ProfilImagePath = (byte)0,
+                            RoleId = 1,
+                            Status = true
+                        });
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.WorkOrder", b =>

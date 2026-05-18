@@ -36,6 +36,22 @@ export class RequestsListComponent implements OnInit {
   pageSize = 5;
   totalPages = 0;
 
+  // Create Request modal
+  showCreateModal = false;
+  creating = false;
+  createError = '';
+  issueTypes: LookupItem[] = [];
+  priorities: LookupItem[] = [];
+  createUnits: LookupItem[] = [];
+  form = {
+    title: '',
+    description: '',
+    buildingId: null as number | null,
+    unitId: null as number | null,
+    issueTypeId: null as number | null,
+    priorityId: null as number | null,
+  };
+
 
 
   constructor(private service: RequestsListService, private cdr: ChangeDetectorRef) {}
@@ -135,5 +151,93 @@ export class RequestsListComponent implements OnInit {
   onFilterChange() {
    this.loadRequests();
   }
-  
+
+  openCreateModal() {
+    this.createError = '';
+    this.form = {
+      title: '',
+      description: '',
+      buildingId: null,
+      unitId: null,
+      issueTypeId: null,
+      priorityId: null,
+    };
+    this.createUnits = [];
+
+    if (this.issueTypes.length === 0) {
+      this.service.getIssueTypes().subscribe(t => {
+        this.issueTypes = t;
+        this.cdr.detectChanges();
+      });
+    }
+    if (this.priorities.length === 0) {
+      this.service.getPriorities().subscribe(p => {
+        this.priorities = p;
+        this.cdr.detectChanges();
+      });
+    }
+
+    this.showCreateModal = true;
+  }
+
+  closeCreateModal() {
+    this.showCreateModal = false;
+  }
+
+  onCreateBuildingChange() {
+    this.form.unitId = null;
+    this.createUnits = [];
+
+    if (this.form.buildingId != null) {
+      this.service.getUnits(this.form.buildingId).subscribe(u => {
+        this.createUnits = u;
+        this.cdr.detectChanges();
+      });
+    }
+  }
+
+  submitCreate() {
+    this.createError = '';
+    const f = this.form;
+
+    if (!f.title.trim() || !f.description.trim() ||
+        f.buildingId == null || f.unitId == null ||
+        f.issueTypeId == null || f.priorityId == null) {
+      this.createError = 'Please fill in all fields.';
+      return;
+    }
+
+    const newStatusId = this.statuses.find(s => s.name === 'New')?.id ?? 1;
+
+    this.creating = true;
+    this.service.createRequest({
+      title: f.title.trim(),
+      description: f.description.trim(),
+      buildingId: f.buildingId,
+      unitId: f.unitId,
+      issueTypeId: f.issueTypeId,
+      priorityId: f.priorityId,
+      statusId: newStatusId,
+      createdById: 1,
+    })
+    .pipe(
+      finalize(() => {
+        this.creating = false;
+        this.cdr.detectChanges();
+      })
+    )
+    .subscribe({
+      next: () => {
+        this.showCreateModal = false;
+        this.cdr.detectChanges();
+        this.loadRequests();
+      },
+      error: err => {
+        console.error(err);
+        this.createError = 'Could not create the request. Please try again.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
 }

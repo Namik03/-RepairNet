@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet run *)",
+      "Bash(npm start *)",
+      "Bash(powershell *)",
+      "Bash(dotnet ef *)",
+      "Bash(curl -sk https://localhost:7166/api/Buildings)",
+      "Bash(curl -sk https://localhost:7166/api/User)",
+      "Bash(curl -sk https://localhost:7166/api/RequestStatusControler)"
+    ]
+  }
+}

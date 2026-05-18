@@ -20,3 +20,13 @@ export interface LookupItem {
   id: number;
   name: string;
 }
+export interface CreateRequestModel {
+  title: string;
+  description: string;
+  buildingId: number;
+  unitId: number;
+  statusId: number;
+  priorityId: number;
+  issueTypeId: number;
+  createdById: number;
+}

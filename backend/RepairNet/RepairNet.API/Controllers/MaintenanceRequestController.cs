@@ -90,7 +90,7 @@ namespace RepairNet.API.Controllers
 
             _context.MaintenanceRequest.Add(request);
             await _context.SaveChangesAsync();
-            return Ok();
+            return Ok(new { id = request.Id });
 
         }
     }
