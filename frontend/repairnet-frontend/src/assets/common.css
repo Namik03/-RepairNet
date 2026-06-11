@@ -1,0 +1,209 @@
+.outer{
+    height: 100vh;
+    background: linear-gradient(to top, #c9c9ff 50%, #6e6ef6 90%) no-repeat;
+}
+
+.panel-heading{
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+#forget{
+    min-width: 100px;
+    margin-left: auto;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+a:hover{
+    text-decoration: none;
+}
+
+.form-inline-label{
+    padding-left: 10px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.btn{
+    margin-top: 20px;
+    border-radius: 15px;
+}
+
+.panel{
+    min-height: 380px;
+    box-shadow: 20px 20px 80px rgb(218, 218, 218);
+    border-radius: 12px;
+    margin-top: 100px;
+}
+
+.input-field{
+    border-radius: 5px;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    border: 1px solid #ddd;
+    color: #4343ff;
+}
+
+.input-field.error{
+   border: 1px solid red;
+   color: red;
+}
+
+input[type='text'],
+input[type='password']{
+    border: none;
+    outline: none;
+    box-shadow: none;
+    width: 100%;
+}
+
+.fa-eye-slash.btn{
+    border: none;
+    outline: none;
+    box-shadow: none;
+}
+
+img{
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 50%;
+    position: relative;
+}
+
+.bordert{
+    border-top: 1px solid #aaa;
+    position: relative;
+}
+
+.bordert:after{
+    content: "or connect with";
+    position: absolute;
+    top: -13px;
+    left: 33%;
+    background-color: #fff;
+    padding: 0 8px;
+}
+
+.app-header {
+  width: 100%;
+  background-color: #ffffff;
+  border-bottom: 0px solid #e5e7eb;
+  height: 120px;
+}
+
+.logo{
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+}
+.logo-link{
+  text-decoration: none;
+}
+
+.repair {
+  background: linear-gradient(45deg, #2563eb, #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.net {
+  color: #0f172a;
+}
+
+.nav-links {
+  margin-left: auto;
+  width: 50%;
+  text-align: right;
+  display: flex;
+  gap: 40px;
+  margin-top: 40px;
+  margin-bottom: 30px;
+}
+
+/* ✅ NORMALNI LINKOVI (bez login) */
+.nav-links a:not(.login-btn) {
+  margin-left: 20px;
+  text-decoration: none;
+  color: black;
+  font-weight: 500;
+  border-radius: 20px;
+  padding: 10px;
+  transition: all .2s;
+  font-size: larger;
+  font-weight: bold;
+}
+
+
+.nav-links a:not(.login-btn):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  color: blue;
+  cursor: pointer;
+}
+
+
+.nav-links a.top-link:not(.login-btn) {
+  color: #0d6efd;
+  margin-left: 30px;
+}
+
+.login-btn {
+  margin-left: 20px;
+  padding: 10px;
+  color: black !important;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all .2s;
+  border-radius: 15px;
+ 
+}
+
+
+.login-btn:hover {
+  border-style: solid;
+  border-color: black;
+  border-width: 1.5px;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  cursor: pointer;
+}
+
+.nav-actions{
+    display: flex;
+    gap: 10px;
+    margin-left: 10px;
+}
+
+.nav-secondary {
+  color: #2563eb;
+  font-weight: 500px;
+}
+
+.topbar {
+  position: absolute;
+  right: 300px;
+  top: 10px;
+}
+
+.topbar-inner {
+  max-width: 1140px; 
+  margin: 0 auto;
+  display: flex;
+  gap: 20px;
+}
+
+.topbar a {
+  padding: 20px;
+  border-radius: 10%;
+}
+
+.topbar a:hover {
+  color: #2563eb;
+  cursor: pointer;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}

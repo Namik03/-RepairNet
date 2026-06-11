@@ -30,11 +30,11 @@ public class AuthController : ControllerBase
         if (string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Password))
             return BadRequest("Email i password su obavezni.");
 
-        // provjera da email nije već zauzet
+        
         var exists = await _db.User.AnyAsync(u => u.Email.ToLower() == dto.Email);
         if (exists) return BadRequest("Email je već registrovan.");
 
-        // PhoneNumber je int u modelu -> mora biti samo broj
+     
         int phone = 0;
         if (!string.IsNullOrWhiteSpace(dto.PhoneNumber) && !int.TryParse(dto.PhoneNumber, out phone))
             return BadRequest("PhoneNumber mora biti broj (samo cifre), jer je u bazi int.");
