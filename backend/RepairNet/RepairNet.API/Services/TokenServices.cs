@@ -1,4 +1,3 @@
-﻿using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using RepairNet.API.Models;
 using System.IdentityModel.Tokens.Jwt;
@@ -7,34 +6,37 @@ using System.Text;
 
 namespace RepairNet.API.Services;
 
+public record TokenResult(string Token, DateTime ExpiresAt);
+
 public class TokenService
 {
     private readonly IConfiguration _config;
     public TokenService(IConfiguration config) => _config = config;
 
-    public string CreateToken(User user)
+    public TokenResult CreateToken(User user)
     {
         var jwt = _config.GetSection("Jwt");
-
+        var expiresInHours = jwt.GetValue<int?>("ExpiresInHours") ?? 8;
+        var expiresAt = DateTime.UtcNow.AddHours(Math.Clamp(expiresInHours, 1, 168));
         var claims = new List<Claim>
         {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, user.Email ?? ""),
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim("roleId", user.RoleId.ToString())
+            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, user.Email),
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Name, $"{user.FirstName} {user.LastName}".Trim()),
+            new(ClaimTypes.Role, user.Role.Name),
+            new("roleId", user.RoleId.ToString())
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Key"]!));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
         var token = new JwtSecurityToken(
             issuer: jwt["Issuer"],
             audience: jwt["Audience"],
             claims: claims,
-            expires: DateTime.UtcNow.AddDays(7),
-            signingCredentials: creds
-        );
+            notBefore: DateTime.UtcNow,
+            expires: expiresAt,
+            signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        return new TokenResult(new JwtSecurityTokenHandler().WriteToken(token), expiresAt);
     }
 }

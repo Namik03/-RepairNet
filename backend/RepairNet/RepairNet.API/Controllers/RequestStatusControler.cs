@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RepairNet.API.Context;
 using RepairNet.API.Dtos;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RepairNet.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class RequestStatusControler : ControllerBase
     {
         private readonly MyDbContext _context;
@@ -44,6 +46,7 @@ namespace RepairNet.API.Controllers
 
         }
 
+        [Authorize(Policy = "AdministratorOnly")]
         [HttpPost]
         public async Task<ActionResult<RequestStatusDto>> CreateRequestStatus([FromBody] CreateRequestStatusDto dto)
             {
@@ -65,9 +68,12 @@ namespace RepairNet.API.Controllers
 
             }
 
+        [Authorize(Policy = "AdministratorOnly")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateRequestStatusDto(int id, UpdateRequestStatusDto dto)
         {
+            if (id is >= 1 and <= 4)
+                return Conflict("Built-in lifecycle statuses cannot be changed.");
             var request = await _context.RequestStatus.FindAsync(id);
 
             if (request == null) 
@@ -87,9 +93,12 @@ namespace RepairNet.API.Controllers
             return Ok(result);
         }
 
+        [Authorize(Policy = "AdministratorOnly")]
         [HttpDelete]
         public async Task<ActionResult> DeleteRequestStatus(int id)
         {
+            if (id is >= 1 and <= 4)
+                return Conflict("Built-in lifecycle statuses cannot be deleted.");
             var request = await _context.RequestStatus.FindAsync(id);
             if(request == null) 
                 return NotFound();

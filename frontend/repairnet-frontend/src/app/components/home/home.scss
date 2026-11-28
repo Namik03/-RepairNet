@@ -115,14 +115,12 @@
   background: linear-gradient(135deg, #0b5ed7, #2f7df6);
 }
 .hero-img{
-  width: 130%; 
+  width: 100%; 
   height: 430px;              
   object-fit: cover;          
   border-radius: 12px;        
   box-shadow: 0 15px 40px rgba(0,0,0,0.15); 
   transition: all 0.3s ease;
-  filter: blur(2px);
-
 }
 .hero-img:hover {
   transform: scale(1.03);
