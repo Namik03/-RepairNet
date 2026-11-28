@@ -1,32 +1,13 @@
-export interface RequestsListModel{
-  id: number;
-  title: string;
-  description: string;
-  createdAt: string; 
-  buildingId: number;
-  buildingName: string;
-  statusId: number;
-  statusName: string;
-  unitNumber: string;
-  createdByName: string;
-  issueTypeName: string;
-  priorityName: string;
-}
-export interface RequestStatus {
-  id: number;
-  name: string;
-}
-export interface LookupItem {
-  id: number;
-  name: string;
-}
-export interface CreateRequestModel {
-  title: string;
-  description: string;
-  buildingId: number;
-  unitId: number;
-  statusId: number;
-  priorityId: number;
-  issueTypeId: number;
-  createdById: number;
-}
+export interface LookupItem { id: number; name: string; }
+export interface RequestsListModel { id: number; requestNumber: string; title: string; description: string; createdAt: string; updatedAt: string; closedAt: string | null; buildingId: number; buildingName: string; unitId: number | null; unitNumber: number | null; commonAreaLocation: string | null; statusId: number; statusName: string; assignmentState: string | null; priorityId: number; priorityName: string; issueTypeId: number; issueTypeName: string; createdByName: string; canEdit: boolean; assignment?: Assignment; workOrder?: WorkOrder; rating?: RepairRating; attachments?: RequestAttachment[]; comments?: RequestComment[]; statusHistory?: StatusHistory[]; }
+export interface CreateRequestModel { title: string; description: string; buildingId: number; unitId: number | null; commonAreaLocation?: string; priorityId: number; issueTypeId: number; photos: File[]; }
+export interface RequestAttachment { id: number; originalName: string; contentType: string; sizeBytes: number; purpose: string; createdAt: string; url: string; }
+export interface RequestComment { id: number; text: string; authorId: number; authorName: string; authorRole: string; createdAt: string; attachments: RequestAttachment[]; }
+export interface StatusHistory { id: number; previousStatus: string | null; newStatus: string; changedBy: string; note: string | null; changedAt: string; }
+export interface RepairRating { score: number; feedback: string | null; createdAt: string; }
+export interface Assignment { id: number; workerId: number; contractorName: string; workerName: string; specialization: string; assignedAt: string; acceptedAt: string | null; rejectedAt: string | null; isActive: boolean; }
+export interface Material { id?: number; name: string; quantity: number; unit: string; unitPrice: number | null; totalPrice?: number; }
+export interface WorkOrder { id: number; plannedStart: string | null; plannedEnd: string | null; actualStart: string | null; actualEnd: string | null; durationMinutes: number | null; description: string | null; contractorNotes: string | null; totalCost: number; status: string; materials: Material[]; }
+export interface Dashboard { total: number; new: number; assigned: number; inProgress: number; resolved: number; unreadNotifications: number; averageRating: number | null; recentRequests: RequestsListModel[]; recentActivity: StatusHistory[]; }
+export interface NotificationItem { id: number; requestId: number | null; type: string; title: string; message: string; isRead: boolean; createdAt: string; }
+export interface ContractorWorker { id: number; contractorId: number; contractorName: string; name: string; specialization: string; }

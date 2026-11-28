@@ -4,11 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using RepairNet.API.Context;
 using RepairNet.API.Dtos;
 using System.Runtime.InteropServices;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RepairNet.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = "AdministratorOnly")]
     public class RolesController : ControllerBase
     {
         private readonly MyDbContext _context;
@@ -77,6 +79,8 @@ namespace RepairNet.API.Controllers
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateRole(int id, UpdateRoleDto dto)
         {
+            if (id is >= 1 and <= 4)
+                return Conflict("Built-in RepairNet roles cannot be renamed.");
             var role = await _context.Role.FindAsync(id);
 
             if (role == null)
@@ -98,6 +102,8 @@ namespace RepairNet.API.Controllers
         [HttpDelete]
         public async Task<IActionResult> DeleteRole (int id)
         {
+            if (id is >= 1 and <= 4)
+                return Conflict("Built-in RepairNet roles cannot be deleted.");
             var role = await _context.Role.FindAsync (id);
             if(role == null)
                 return NotFound();

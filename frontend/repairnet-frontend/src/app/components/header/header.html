@@ -1,26 +1,20 @@
-<div class="app-header">
-
-  <div class="container d-flex align-items-center gap-3">
-    
-    <div>
-      <a routerLink="/home" class="logo-link">
-       <h4 class="mb-0 fw-bold logo">
-        <span class="repair">Repair</span><span class="net">Net</span>
-      </h4>
-     </a>
-      <small class="text-muted">Maintenance Management System</small>
-    </div>
-
-    <nav class="nav-links ms-auto">
-      <a routerLink="/request-list">Requests</a>
-      <a href="#">Buildings</a>
-      <a href="#">Reports</a>
-
-      <a routerLink="/contact" class="top-link">Contact</a>
-      <a routerLink="/support" class="top-link">Support</a>
-      <a routerLink="/login" class="login-btn">Login</a>
+<header class="app-header">
+  <div class="container header-inner">
+    <a routerLink="/" class="header-brand"><img src="/logo.png" alt=""><span><strong>RepairNet</strong><small>Property maintenance</small></span></a>
+    <button class="menu-toggle" type="button" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen" aria-label="Toggle navigation">☰</button>
+    <nav [class.open]="menuOpen" aria-label="Primary navigation">
+      <ng-container *ngIf="auth.user() as user; else publicNav">
+        <a [routerLink]="auth.dashboardUrl()" routerLinkActive="active">Dashboard</a>
+        <a *ngIf="user.role === 'Tenant'" routerLink="/requests" routerLinkActive="active">My requests</a>
+        <a *ngIf="user.role === 'Tenant'" routerLink="/requests/history" routerLinkActive="active">History</a>
+        <a *ngIf="user.role === 'Contractor'" routerLink="/contractor/assignments" routerLinkActive="active">Assignments</a>
+        <a *ngIf="user.role === 'Contractor'" routerLink="/contractor/archive" routerLinkActive="active">Archive</a>
+        <a *ngIf="user.role === 'Manager' || user.role === 'Administrator'" routerLink="/manager/requests" routerLinkActive="active">Requests</a>
+        <a routerLink="/notifications" class="notification-link" routerLinkActive="active" aria-label="Notifications">🔔 Notifications <span class="count" *ngIf="unread()">{{ unread() }}</span></a>
+        <a routerLink="/profile" routerLinkActive="active">{{ user.firstName }} · {{ user.role }}</a>
+        <button class="btn btn-outline-primary btn-sm" type="button" (click)="logout()">Sign out</button>
+      </ng-container>
+      <ng-template #publicNav><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Home</a><a routerLink="/login">Sign in</a><a class="btn btn-primary btn-sm" routerLink="/signup">Create account</a></ng-template>
     </nav>
-
   </div>
-</div>
-
+</header>
