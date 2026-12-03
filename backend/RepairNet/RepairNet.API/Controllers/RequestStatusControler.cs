@@ -1,9 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RepairNet.API.Context;
 using RepairNet.API.Dtos;
-using Microsoft.AspNetCore.Authorization;
+
 
 namespace RepairNet.API.Controllers
 {
@@ -48,6 +48,7 @@ namespace RepairNet.API.Controllers
 
         [Authorize(Policy = "AdministratorOnly")]
         [HttpPost]
+       
         public async Task<ActionResult<RequestStatusDto>> CreateRequestStatus([FromBody] CreateRequestStatusDto dto)
             {
                 var request = new Models.RequestStatus 
@@ -70,6 +71,7 @@ namespace RepairNet.API.Controllers
 
         [Authorize(Policy = "AdministratorOnly")]
         [HttpPut("{id:int}")]
+     
         public async Task<IActionResult> UpdateRequestStatusDto(int id, UpdateRequestStatusDto dto)
         {
             if (id is >= 1 and <= 4)
@@ -95,6 +97,7 @@ namespace RepairNet.API.Controllers
 
         [Authorize(Policy = "AdministratorOnly")]
         [HttpDelete]
+     
         public async Task<ActionResult> DeleteRequestStatus(int id)
         {
             if (id is >= 1 and <= 4)

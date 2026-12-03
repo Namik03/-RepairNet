@@ -1,8 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RepairNet.API.Context;
 using RepairNet.API.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using RepairNet.API.Security;
 
 namespace RepairNet.API.Controllers
