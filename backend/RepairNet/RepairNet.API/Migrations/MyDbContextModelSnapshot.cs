@@ -70,25 +70,48 @@ namespace RepairNet.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CommentId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("CommentId1")
+                    b.Property<int?>("CommentId")
                         .HasColumnType("int");
 
-                    b.Property<string>("FilePath")
+                    b.Property<string>("ContentType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<int>("RequestId")
                         .HasColumnType("int");
 
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StorageName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("UploadedById")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CommentId1");
+                    b.HasIndex("CommentId");
 
                     b.HasIndex("RequestId");
+
+                    b.HasIndex("UploadedById");
 
                     b.ToTable("Attachment");
                 });
@@ -175,7 +198,8 @@ namespace RepairNet.API.Migrations
 
                     b.Property<string>("Text")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.HasKey("Id");
 
@@ -252,16 +276,23 @@ namespace RepairNet.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Phone")
-                        .HasColumnType("int");
+                    b.Property<string>("Phone")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Specialization")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ContractorId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("ContractorWorker");
                 });
@@ -324,8 +355,12 @@ namespace RepairNet.API.Migrations
                     b.Property<int>("BuildingId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("ClosedAt")
+                    b.Property<DateTime?>("ClosedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("CommonAreaLocation")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -335,7 +370,8 @@ namespace RepairNet.API.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<int>("IssueTypeId")
                         .HasColumnType("int");
@@ -343,15 +379,25 @@ namespace RepairNet.API.Migrations
                     b.Property<int>("PriorityId")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
 
-                    b.Property<int>("UnitId")
+                    b.Property<int?>("UnitId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -380,19 +426,25 @@ namespace RepairNet.API.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
 
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<int>("TotalPrice")
-                        .HasColumnType("int");
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("UnitPrice")
-                        .HasColumnType("int");
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
-                    b.Property<int>("WoekOrderId")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("WorkOrderId")
                         .HasColumnType("int");
@@ -401,7 +453,59 @@ namespace RepairNet.API.Migrations
 
                     b.HasIndex("WorkOrderId");
 
-                    b.ToTable("MaterialUsed");
+                    b.ToTable("MaterialUsed", t =>
+                        {
+                            t.HasCheckConstraint("CK_MaterialUsed_Quantity", "[Quantity] > 0");
+
+                            t.HasCheckConstraint("CK_MaterialUsed_UnitPrice", "[UnitPrice] IS NULL OR [UnitPrice] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("RepairNet.API.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RecipientId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RequestId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
+
+                    b.HasIndex("RecipientId", "IsRead", "CreatedAt");
+
+                    b.ToTable("Notification");
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.Priority", b =>
@@ -451,6 +555,43 @@ namespace RepairNet.API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RepairNet.API.Models.RepairRating", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Feedback")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("RatedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequestId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RatedById");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.ToTable("RepairRating", t =>
+                        {
+                            t.HasCheckConstraint("CK_RepairRating_Score", "[Score] BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("RepairNet.API.Models.RequestAssignemnt", b =>
                 {
                     b.Property<int>("Id")
@@ -468,6 +609,9 @@ namespace RepairNet.API.Migrations
                     b.Property<int>("ContractorId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
@@ -477,12 +621,24 @@ namespace RepairNet.API.Migrations
                     b.Property<int>("RequestId")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("WorkerId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RequestId");
+                    b.HasIndex("ContractorId");
+
+                    b.HasIndex("WorkerId");
+
+                    b.HasIndex("RequestId", "IsActive")
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1");
 
                     b.ToTable("RequestAssignemnt");
                 });
@@ -533,6 +689,45 @@ namespace RepairNet.API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RepairNet.API.Models.RequestStatusHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ChangedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NewStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PreviousStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequestId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedById");
+
+                    b.HasIndex("NewStatusId");
+
+                    b.HasIndex("PreviousStatusId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("RequestStatusHistory");
+                });
+
             modelBuilder.Entity("RepairNet.API.Models.Role", b =>
                 {
                     b.Property<int>("RoleId")
@@ -559,6 +754,16 @@ namespace RepairNet.API.Migrations
                         {
                             RoleId = 2,
                             Name = "Tenant"
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            Name = "Contractor"
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            Name = "Administrator"
                         });
                 });
 
@@ -579,10 +784,10 @@ namespace RepairNet.API.Migrations
                     b.Property<int>("Floor")
                         .HasColumnType("int");
 
-                    b.Property<int>("OccupantId")
+                    b.Property<int?>("OccupantId")
                         .HasColumnType("int");
 
-                    b.Property<int>("OwnerId")
+                    b.Property<int?>("OwnerId")
                         .HasColumnType("int");
 
                     b.Property<int?>("UnitNumber")
@@ -628,6 +833,15 @@ namespace RepairNet.API.Migrations
                             OccupantId = 1,
                             OwnerId = 1,
                             UnitNumber = 201
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Area = 58.0m,
+                            BuildingId = 1,
+                            Floor = 1,
+                            OwnerId = 1,
+                            UnitNumber = 103
                         });
                 });
 
@@ -642,30 +856,35 @@ namespace RepairNet.API.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("DefaultBuildingId")
+                    b.Property<int?>("DefaultBuildingId")
                         .HasColumnType("int");
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)")
+                        .UseCollation("SQL_Latin1_General_CP1_CI_AS");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
 
                     b.Property<string>("LastName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("PhoneNumber")
-                        .HasColumnType("int");
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
-                    b.Property<byte>("ProfilImagePath")
-                        .HasColumnType("tinyint");
+                    b.Property<string>("ProfileImagePath")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
@@ -674,6 +893,11 @@ namespace RepairNet.API.Migrations
                         .HasColumnType("bit");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DefaultBuildingId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.HasIndex("RoleId");
 
@@ -689,8 +913,6 @@ namespace RepairNet.API.Migrations
                             FirstName = "Default",
                             LastName = "Manager",
                             PasswordHash = "SEED_PLACEHOLDER_HASH",
-                            PhoneNumber = 0,
-                            ProfilImagePath = (byte)0,
                             RoleId = 1,
                             Status = true
                         });
@@ -710,17 +932,24 @@ namespace RepairNet.API.Migrations
                     b.Property<DateTime?>("ActualStart")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("AssignmentId")
+                        .HasColumnType("int");
+
                     b.Property<int>("ContractorId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ContractorNotes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
-                    b.Property<DateTime>("PlannedEnd")
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime?>("PlannedEnd")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("PlannedStart")
+                    b.Property<DateTime?>("PlannedStart")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("RequestId")
@@ -728,15 +957,20 @@ namespace RepairNet.API.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
-                    b.Property<int?>("TotalCost")
-                        .HasColumnType("int");
+                    b.Property<decimal>("TotalCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("WorkerId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId")
+                        .IsUnique();
 
                     b.HasIndex("ContractorId");
 
@@ -744,7 +978,10 @@ namespace RepairNet.API.Migrations
 
                     b.HasIndex("WorkerId");
 
-                    b.ToTable("WorkOrder");
+                    b.ToTable("WorkOrder", t =>
+                        {
+                            t.HasCheckConstraint("CK_WorkOrder_ActualDates", "[ActualEnd] IS NULL OR [ActualStart] IS NULL OR [ActualEnd] >= [ActualStart]");
+                        });
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.ActivityLog", b =>
@@ -762,9 +999,8 @@ namespace RepairNet.API.Migrations
                 {
                     b.HasOne("RepairNet.API.Models.Comment", "Comment")
                         .WithMany()
-                        .HasForeignKey("CommentId1")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("RepairNet.API.Models.MaintenanceRequest", "Request")
                         .WithMany()
@@ -772,9 +1008,17 @@ namespace RepairNet.API.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("RepairNet.API.Models.User", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.Navigation("Comment");
 
                     b.Navigation("Request");
+
+                    b.Navigation("UploadedBy");
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.Building", b =>
@@ -815,7 +1059,15 @@ namespace RepairNet.API.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("RepairNet.API.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.Navigation("Contractor");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("RepairNet.API.Models.MaintenanceRequest", b =>
@@ -853,8 +1105,7 @@ namespace RepairNet.API.Migrations
                     b.HasOne("RepairNet.API.Models.Unit", "Unit")
                         .WithMany()
                         .HasForeignKey("UnitId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Building");
 
@@ -880,56 +1131,44 @@ namespace RepairNet.API.Migrations
                     b.Navigation("WorkOrder");
                 });
 
-            modelBuilder.Entity("RepairNet.API.Models.RequestAssignemnt", b =>
+            modelBuilder.Entity("RepairNet.API.Models.Notification", b =>
                 {
+                    b.HasOne("RepairNet.API.Models.User", "Recipient")
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RepairNet.API.Models.MaintenanceRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Recipient");
+
+                    b.Navigation("Request");
+                });
+
+            modelBuilder.Entity("RepairNet.API.Models.RepairRating", b =>
+                {
+                    b.HasOne("RepairNet.API.Models.User", "RatedBy")
+                        .WithMany()
+                        .HasForeignKey("RatedById")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.HasOne("RepairNet.API.Models.MaintenanceRequest", "Request")
                         .WithMany()
                         .HasForeignKey("RequestId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.Navigation("RatedBy");
+
                     b.Navigation("Request");
                 });
 
-            modelBuilder.Entity("RepairNet.API.Models.Unit", b =>
-                {
-                    b.HasOne("RepairNet.API.Models.Building", "Building")
-                        .WithMany()
-                        .HasForeignKey("BuildingId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("RepairNet.API.Models.User", "Ocupant")
-                        .WithMany()
-                        .HasForeignKey("OccupantId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("RepairNet.API.Models.User", "Owner")
-                        .WithMany()
-                        .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Building");
-
-                    b.Navigation("Ocupant");
-
-                    b.Navigation("Owner");
-                });
-
-            modelBuilder.Entity("RepairNet.API.Models.User", b =>
-                {
-                    b.HasOne("RepairNet.API.Models.Role", "Role")
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Role");
-                });
-
-            modelBuilder.Entity("RepairNet.API.Models.WorkOrder", b =>
+            modelBuilder.Entity("RepairNet.API.Models.RequestAssignemnt", b =>
                 {
                     b.HasOne("RepairNet.API.Models.Contractor", "Contractor")
                         .WithMany()
@@ -948,6 +1187,118 @@ namespace RepairNet.API.Migrations
                         .HasForeignKey("WorkerId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("Contractor");
+
+                    b.Navigation("Request");
+
+                    b.Navigation("Worker");
+                });
+
+            modelBuilder.Entity("RepairNet.API.Models.RequestStatusHistory", b =>
+                {
+                    b.HasOne("RepairNet.API.Models.User", "ChangedBy")
+                        .WithMany()
+                        .HasForeignKey("ChangedById")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RepairNet.API.Models.RequestStatus", "NewStatus")
+                        .WithMany()
+                        .HasForeignKey("NewStatusId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RepairNet.API.Models.RequestStatus", "PreviousStatus")
+                        .WithMany()
+                        .HasForeignKey("PreviousStatusId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("RepairNet.API.Models.MaintenanceRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("ChangedBy");
+
+                    b.Navigation("NewStatus");
+
+                    b.Navigation("PreviousStatus");
+
+                    b.Navigation("Request");
+                });
+
+            modelBuilder.Entity("RepairNet.API.Models.Unit", b =>
+                {
+                    b.HasOne("RepairNet.API.Models.Building", "Building")
+                        .WithMany()
+                        .HasForeignKey("BuildingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RepairNet.API.Models.User", "Occupant")
+                        .WithMany()
+                        .HasForeignKey("OccupantId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("RepairNet.API.Models.User", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Building");
+
+                    b.Navigation("Occupant");
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("RepairNet.API.Models.User", b =>
+                {
+                    b.HasOne("RepairNet.API.Models.Building", "DefaultBuilding")
+                        .WithMany()
+                        .HasForeignKey("DefaultBuildingId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("RepairNet.API.Models.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("DefaultBuilding");
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("RepairNet.API.Models.WorkOrder", b =>
+                {
+                    b.HasOne("RepairNet.API.Models.RequestAssignemnt", "Assignment")
+                        .WithOne()
+                        .HasForeignKey("RepairNet.API.Models.WorkOrder", "AssignmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RepairNet.API.Models.Contractor", "Contractor")
+                        .WithMany()
+                        .HasForeignKey("ContractorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RepairNet.API.Models.MaintenanceRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RepairNet.API.Models.ContractorWorker", "Worker")
+                        .WithMany()
+                        .HasForeignKey("WorkerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Assignment");
 
                     b.Navigation("Contractor");
 
