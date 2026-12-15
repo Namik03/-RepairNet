@@ -1,0 +1,12 @@
+﻿ID,Work Item Type,Title,Assigned To,State,Tags,Original Estimate,Completed Work,Remaining Work
+"5","Task","Create Login and Signup pages","Selma Mehmedćehajić <selma.mehmedcehajic@edu.fit.ba>","Closed",,,,
+"6","Task","Implement view for listing all maintenance requests filtered by building and status.","Namik Klopić <namik.klopic@edu.fit.ba>","Closed",,"8","10",
+"7","Task","Creating issue report","Selma Mehmedćehajić <selma.mehmedcehajic@edu.fit.ba>","Closed",,,,
+"8","Task","Implement the home page","Namik Klopić <namik.klopic@edu.fit.ba>","Closed",,,,
+"9","User Story","As a manager, I want to see all maintenance requests filtered by building and status, so that I can track their progress.","Namik Klopić <namik.klopic@edu.fit.ba>","Closed",,,,
+"10","User Story","As a tenant, I want to report an issue in my building, so that it can be repaired.","Selma Mehmedćehajić <selma.mehmedcehajic@edu.fit.ba>","Closed",,,,
+"11","User Story","As a visitor, I want a landing page that explains RepairNet, so that I understand what the application offers.","Namik Klopić <namik.klopic@edu.fit.ba>","Closed",,,,
+"12","User Story","As a development team, we want all configuration in config files, so that the application runs on any machine without code changes.","Namik Klopić <namik.klopic@edu.fit.ba>","Closed",,,,
+"13","Task","Move connection string, CORS and API url to config files","Namik Klopić <namik.klopic@edu.fit.ba>","Closed",,"2",,
+"14","User Story","As a user, I want to see only the pages allowed for my role, so that the application is secure","Namik Klopić <namik.klopic@edu.fit.ba>","Closed",,,,
+"15","Task","Implement role-based authorization and shared components.","Namik Klopić <namik.klopic@edu.fit.ba>","Closed",,"4",,
